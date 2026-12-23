@@ -1,0 +1,50 @@
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="IP Manager";}
+<link rel="stylesheet" href="/ips.css?v=191">
+<div id="ipManager" data-map="@ViewBag.Map">
+<small>NETWORK / IPv4 INVENTORY</small>
+<div class="spread"><h1>IP Manager</h1><a class="link" href="/ips">Refresh map</a></div>
+<p class="muted">Inventory only · Unrecorded addresses may still be in use. Check DHCP and the network before assigning an address.</p>
+<div class="ipTools">
+<label>Network<select id="ipNet"></select></label>
+<label>Search all networks<input type="search" id="ipSearch" placeholder="IPv4, name, location or MAC"></label>
+<label>Device type<select id="ipType"><option value="">All devices</option></select></label>
+</div>
+<div id="ipStats"></div>
+<div class="ipLayout">
+<section class="sheet">
+<div class="spread"><h2 id="ipHeading">Address map</h2><button type="button" id="ipReset" class="link">Clear filters</button></div>
+<p id="ipInfo" class="muted" role="status"></p>
+<div id="ipGrid"></div>
+<div class="spread ipPages"><button class="secondary" id="ipPrev">Previous</button><span id="ipPage"></span><button class="secondary" id="ipNext">Next</button></div>
+</section>
+<section class="sheet" id="ipSide"><small>ADDRESS DETAILS</small><div id="ipDetail" aria-live="polite"></div>
+@if(User.IsInRole("Admin")){
+<form method="post" action="/ips" id="ipRule">
+@Html.AntiForgeryToken()
+<input type="hidden" name="actionName" value="rule">
+<label>Rule<select name="kind"><option>Reserved</option><option>DHCP</option><option>Excluded</option></select></label>
+<label>Address or range start<input name="start" required maxlength="15" placeholder="IPv4 address"></label>
+<label>Range end (optional)<input name="end" maxlength="15" placeholder="Single address if blank"></label>
+<label>Reason<input name="reason" required maxlength="140" placeholder="Required for reservations"></label>
+<button>Save rule</button></form>
+}
+</section>
+</div>
+<section class="sheet"><h2>Networks &amp; rules</h2>
+<p class="muted">Rules document your plan only. Used and duplicate addresses take priority on the map. Rule counts can overlap.</p>
+<div id="ipRules"></div>
+@if(User.IsInRole("Admin")){
+<form method="post" action="/ips" id="ipNew" class="ipTools">
+@Html.AntiForgeryToken()
+<input type="hidden" name="actionName" value="network">
+<label>Network name<input name="name" required maxlength="60"></label>
+<label>IPv4 network (CIDR)<input name="cidr" required placeholder="Network base /16 to /30"></label>
+<button>Add network</button></form>
+<form method="post" action="/ips" id="ipDelete" hidden>
+@Html.AntiForgeryToken()
+<input type="hidden" name="actionName"><input type="hidden" name="key"></form>
+}
+</section>
+<section id="ipErrors" class="sheet" hidden><h2>Check address format</h2><p>Open the record to review an invalid IPv4 field.</p></section>
+</div>
+<script src="/ips.js?v=191" defer></script>

@@ -1,0 +1,16 @@
+@model List<Member>
+@{ViewData["Title"]="Users";}
+<small>ACCESS MANAGEMENT</small><div class="spread"><h1>Users</h1><button id="new">+ Add user</button></div>
+<section class="scroll"><table><thead><tr><th>Username</th><th>Group</th><th>Status</th><th>Last login (UTC)</th><th></th></tr></thead>
+<tbody>@foreach(var u in Model){
+<tr><td>@u.Login</td><td>@u.Role</td><td><span class="pill @(u.Active?"s3":"s0")">@(u.Active?"Active":"Disabled")</span></td><td>@u.Last</td><td>
+@if(u.Login!=User.Identity!.Name){<button class="link edit" data-id="@u.Id" data-active="@u.Active.ToString().ToLowerInvariant()">Edit</button> <a class="link danger" href="/manage?pick=user-@u.Id">Delete</a>}else{<span>You</span>}
+</td></tr>
+}</tbody></table></section>
+<dialog><form method="post" action="/users">@Html.AntiForgeryToken()<h2>User access</h2>
+<input name="id" type="hidden" value="0">
+<label>Username<input name="login" required pattern="[A-Za-z0-9._\-]{3,64}" title="3–64 letters, numbers, dots, underscores or hyphens" autocomplete="off"></label>
+<label>Group<select name="role"><option>Report</option><option>Admin</option></select></label>
+<label>New password<input type="password" name="password" autocomplete="new-password" minlength="14" maxlength="128" required placeholder="14–128 characters"></label>
+<label id="enable" hidden><input name="active" type="checkbox" value="true" checked> Active account · leave password blank to keep it</label>
+<div class="spread"><button type="button" class="link cancel">Cancel</button><button>Save user</button></div></form></dialog>

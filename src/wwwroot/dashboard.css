@@ -1,0 +1,31 @@
+.board{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.board h1,.board h2{margin:0}
+.board h2{font-size:18px}
+.board>small{margin-bottom:-12px}
+.board a{color:var(--accent)}
+.board section,.board .metrics a{min-width:0;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:21px;overflow-wrap:anywhere}
+.board .pair,.board .metrics,.board .fleet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.board .metrics,.board .fleet{grid-template-columns:repeat(4,minmax(0,1fr))}
+.board .metrics a{display:flex;flex-direction:column;justify-content:space-between;color:var(--mute);font-size:14px}
+.board .metrics strong{font-size:32px;color:var(--ink)}
+.board .metrics strong.danger{color:#b93b4c}
+.dark .board .metrics strong.danger{color:#ff9fa3}
+.board .dueRow,.board .fleet a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin-top:9px}
+.board .dueRow+.dueRow{margin-top:0}
+.board .dueRow span{flex-shrink:0}
+.board .dueRow .muted{font-weight:400;font-size:13px}
+.board a:hover{text-decoration:underline}
+.board .metrics a:hover,.board .fleet a:hover{border-color:var(--accent);text-decoration:none}
+.board .fleet{gap:8px;margin-top:15px}
+.board .fleet a{border:1px solid var(--line);background:var(--bg);padding:10px 13px;border-radius:9px;margin:0;font-size:14px}
+.board .fleet strong{font-size:19px;color:var(--ink)}
+.board progress{width:100%;height:14px;accent-color:var(--accent)}
+.board form.line{padding:0;margin:0}
+.board input{width:94px;padding:7px}
+.board .spread{flex-wrap:wrap;gap:10px}
+.board td,.board th{padding:8px;font-size:14px}
+.board .scroll{margin:10px 0}
+.board .more{display:block;margin-top:8px}
+@media(max-width:1050px){.board .pair{grid-template-columns:minmax(0,1fr)}.board .fleet,.board .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.board section,.board .metrics a{padding:14px}.board .metrics{gap:8px}.board .fleet{grid-template-columns:1fr}.board .dueRow{flex-wrap:wrap}}
+.board .qualitySearch input{width:100%}.board .qualitySearch{flex:1 1 210px}.board form.line:has(.qualitySearch){align-items:end}.board form.line label{max-width:100%}

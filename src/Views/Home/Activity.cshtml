@@ -1,0 +1,8 @@
+@model List<Activity>
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Activity Log";}
+<small>ADMINISTRATION</small>
+<div class="spread"><h1>Activity Log</h1><a class="link" href="/recycle">Recycle Bin</a></div>
+<section class="scroll"><table><thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Record ID</th></tr></thead>
+<tbody>@foreach(var x in Model.Take(100)){<tr><td>@x.Time</td><td>@x.Actor</td><td>@x.ActionName</td><td>@x.Subject</td></tr>}</tbody></table></section>
+<div class="spread tools"><a class="link" href="/activity">Latest</a>
+@if(Model.Count>100){<a class="link" href="/activity?before=@Model[99].Id">Older entries →</a>}</div>

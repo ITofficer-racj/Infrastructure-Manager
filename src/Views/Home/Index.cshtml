@@ -1,0 +1,45 @@
+@model List<Entry>
+@{
+ViewData["Title"]="Renewals";
+var today=HomeController.Today;
+bool admin=User.IsInRole("Admin");
+string[] labels={"Expired","Due in 0–7 days","Due in 8–30 days","After 30 days"};
+int Bucket(Entry row){var days=row.Due.DayNumber-today.DayNumber;return days < 0 ? 0 : days <= 7 ? 1 : days <= 30 ? 2 : 3;}
+}
+@if(admin&&Recovery.Warning() is {Length:>0} warning){<p role="alert" class="notice"><a href="/backups">@warning Review backups</a></p>}
+<small>@today.ToString("dd/MM/yyyy") &nbsp; / &nbsp; UTC</small>
+<div class="spread"><h1>Renewals</h1>
+@if(admin){<button id="new">+ Add reminder</button>}</div>
+@{
+ var cloudAlerts=Model.Where(x=>x.AssetKind!=null&&Asset.CloudKinds.Contains(x.AssetKind)&&(x.Due<=today||x.Due.AddMonths(-1)<=today)).ToList();
+}
+@if(cloudAlerts.Count>0){
+<section class="sheet"><h2>Hosting &amp; Cloud · Expired or due within one month (@cloudAlerts.Count)</h2>
+@foreach(var alert in cloudAlerts){
+<div class="spread"><a class="link" href="/assets/@alert.AssetKind/@(-alert.Id)">@alert.Title · @alert.Category</a>
+<span class="pill s@(alert.Due<today?0:1)">@(alert.Due<today?"Expired":alert.Due==today?"Due today":"Due") · @alert.Due.ToString("dd/MM/yyyy")</span></div>
+}
+</section>
+}
+<div class="stats">
+@for(int i=0;i<4;i++){
+<button class="stat s@i" data-filter="@i" aria-pressed="false">@labels[i]<strong>@Model.Count(x=>Bucket(x)==i)</strong></button>
+}
+</div>
+<section><div class="spread tools"><b>Renewal calendar</b><button id="reset" class="link">Show all</button><input id="search" type="search" placeholder="Search name or category" aria-label="Search reminders"></div>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Category</th><th>Due date</th><th>Time remaining</th><th></th></tr></thead><tbody>
+@foreach(var row in Model){
+var days=row.Due.DayNumber-today.DayNumber;
+<tr id="reminder-@row.Id" data-group="@Bucket(row)"><td dir="auto">@row.Title</td><td>@row.Category</td><td>@row.Due.ToString("dd/MM/yyyy")</td><td><span class="pill s@(Bucket(row))">@(days<0?$"{-days}d overdue":days==0?"Due today":$"{days}d left")</span></td>
+@if(row.AssetKind!=null){<td><a class="link" href="/assets/@row.AssetKind/@(-row.Id)">Open</a></td>}else if(row.Id<0){<td><a class="link" href="/servers/@(-row.Id)">Server</a></td>}else if(admin){<td><button class="link edit" data-id="@row.Id" data-ver="@row.Version" data-due="@row.Due.ToString("yyyy-MM-dd")">Edit</button> <a class="link danger" href="/manage?pick=reminder-@row.Id">Delete</a></td>}else{<td></td>}</tr>
+}
+</tbody></table></div>
+<div class="empty" id="empty" hidden="@(Model.Count>0)">@(Model.Count>0?"No matching reminders.":admin?"No reminders yet. Add a renewal date to get started.":"No reminders yet.")</div></section>
+@if(admin){
+<dialog><form method="post" action="/renewal">@Html.AntiForgeryToken()
+<h2>Renewal reminder</h2><input name="id" type="hidden" value="0"><input name="version" type="hidden" value="0">
+<label>Name<input name="title" required maxlength="150" dir="auto"></label>
+<label>Category<select name="category">@foreach(var t in HomeController.Types){<option>@t</option>}</select></label>
+<label>Due date<input name="due" type="date" required></label>
+<div class="spread"><button class="link cancel" type="button">Cancel</button><button>Save reminder</button></div></form></dialog>
+}

@@ -1,0 +1,39 @@
+@model ReportView
+@{
+ Layout="~/Views/Home/_Layout.cshtml";
+ ViewData["Title"]="Reports";
+ string V(string key)=>Context.Request.Query[key].ToString();
+ var date=Model.Fields.FirstOrDefault(x=>x.EndsWith(" date")||x=="Next battery replacement"||x=="Warranty expiry");
+}
+<link rel="stylesheet" href="/reports.css">
+<script src="/reports.js" defer></script>
+<div class="reports">
+<small>INFRASTRUCTURE &nbsp; · &nbsp; REPORTS &nbsp; / &nbsp; @HomeController.Today.ToString("dd MMM yyyy")</small>
+<div class="spread"><h1>@Model.Title</h1><div class="actions noPrint">
+<button id="printReport" class="secondary">Print / Save as PDF</button>
+<button form="filters" name="excel" value="true">Export Excel</button></div></div>
+<section class="noPrint">
+<label>Report<select id="reportChoice">@foreach(var item in ReportsController.Menu){<option value="@item.Key" selected="@(item.Key==Model.Key)">@item.Value</option>}</select></label>
+<form method="get" action="/reports" id="filters">
+<input type="hidden" name="report" value="@Model.Key">
+<div class="reportGrid">
+<label>Search<input name="q" value="@V("q")" placeholder="Search records"></label>
+@if(Model.Fields.Contains("Department")){<label>Department<input name="department" value="@V("department")"></label>}
+@if(Model.Fields.Contains("Location")){<label>Location<input name="location" value="@V("location")"></label>}
+@if(date!=null){
+<label>@date from<input type="date" name="from" value="@V("from")"></label>
+<label>Through<input type="date" name="to" value="@V("to")"></label>
+@if(Model.Key!="maintenance"){
+<label>Period<select name="period"><option value="">All dates</option><option value="expired" selected="@(V("period")=="expired")">Expired</option><option value="soon" selected="@(V("period")=="soon")">Due in 0–30 days</option></select></label>
+}}
+</div>
+<details><summary>Columns · @Model.Columns.Length of @Model.Fields.Length</summary><div class="reportGrid">
+@foreach(var name in Model.Fields){<label class="pick"><input type="checkbox" name="col" value="@name" checked="@Model.Columns.Contains(name)"> @name</label>}
+</div></details>
+<div class="spread"><span class="muted">Passwords and keys excluded for every role.</span><div class="actions"><a class="link" href="/reports?report=@Model.Key">Reset</a><button>Apply filters</button></div></div>
+</form></section>
+<div class="spread result"><strong>@Model.Rows.Count @(Model.Rows.Count==1?"record":"records")</strong><b>@Model.Summary</b></div>
+<section class="scroll"><table><thead><tr>@foreach(var h in Model.Columns){<th>@h</th>}</tr></thead>
+<tbody>@foreach(var row in Model.Rows){<tr>@foreach(var value in row){<td dir="auto">@value</td>}</tr>}</tbody></table>
+@if(Model.Rows.Count==0){<div class="empty">No matching records</div>}
+</section></div>

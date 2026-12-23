@@ -1,0 +1,19 @@
+.reportGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin:16px 0}
+.reports section.noPrint{padding:22px}
+.reports details{margin:18px 0}
+.reports summary{cursor:pointer;font-weight:600}
+.reports .pick{display:flex;align-items:center;gap:8px}
+.reports .pick input{width:auto}
+.reports .result{margin:20px 0}
+.reports td{overflow-wrap:anywhere;max-width:380px;white-space:normal}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+header,footer,.noPrint{display:none!important}
+html,body,body.member,body.member main,main,.reports,.reports section,.reports table{margin:0!important;padding:0!important;background:white!important;color:black!important;width:100%!important;min-width:0!important;max-width:none!important;overflow:visible!important;display:block;height:auto!important;border:none!important}
+.reports table{display:table;table-layout:fixed}
+.reports *{color:black!important;background:white!important;box-shadow:none!important}
+.reports th,.reports td{padding:6px 4px!important;font-size:9pt!important;white-space:normal!important;overflow-wrap:anywhere;border-bottom:1px solid #ccc}
+.reports tr{break-inside:avoid}
+.reports thead{display:table-header-group}
+.reports h1{font-size:18pt}
+}

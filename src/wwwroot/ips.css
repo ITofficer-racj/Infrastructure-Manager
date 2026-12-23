@@ -1,0 +1,24 @@
+#ipManager{--Used:#377acf;--Unrecorded:#159878;--Duplicate:#dc485b;--Reserved:#d78a1a;--DHCP:#9365cf;--Excluded:#748192;--All:var(--accent)}
+#ipManager .ipTools{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:18px 0}
+#ipManager label{display:grid;gap:6px;flex:1 1 195px;font-size:13px;color:var(--mute);min-width:0}
+#ipManager :is(input,select){width:100%;min-width:0;max-width:100%;font-size:14px}
+#ipStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:0 0 16px}
+#ipStats button,#ipGrid button{border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;padding:10px;text-align:left;font-weight:500}
+#ipStats strong{display:block;font-size:22px;margin-top:4px}
+#ipManager [data-state]:before{display:inline-block;content:"";background:var(--tone);width:9px;height:9px;border-radius:50%;margin-right:6px}
+#ipManager [data-state=Used]{--tone:var(--Used)}#ipManager [data-state=Duplicate]{--tone:var(--Duplicate)}#ipManager [data-state=Reserved]{--tone:var(--Reserved)}#ipManager [data-state=Excluded]{--tone:var(--Excluded)}#ipManager [data-state=DHCP]{--tone:var(--DHCP)}#ipManager [data-state=Unrecorded]{--tone:var(--Unrecorded)}#ipManager [data-state=All]{--tone:var(--All)}
+#ipManager button[aria-pressed=true],#ipGrid button:hover{outline:2px solid var(--tone);outline-offset:-2px}
+.ipLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,29%);gap:15px;align-items:start}
+#ipGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(59px,1fr));gap:5px}
+#ipGrid button{padding:8px 3px;text-align:center;background:color-mix(in srgb,var(--tone) 11%,var(--paper));font-variant-numeric:tabular-nums}
+#ipGrid.mixed{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+#ipManager .ipPages{margin-top:18px;font-size:13px;gap:6px}
+#ipManager button:disabled{opacity:.5;cursor:default}
+#ipManager a{color:var(--accent)}
+#ipManager :is(.ipEntry,#ipRule){border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+#ipSide{position:sticky;top:90px;scroll-margin-top:170px;max-height:calc(100vh - 108px);overflow:auto}
+#ipSide h2{font-size:23px;margin:6px 0}
+#ipRule{display:grid;gap:10px}
+#ipRules .ipEntry{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#ipManager .link{padding:5px}
+@media(max-width:1050px){.ipLayout{display:block}#ipSide{position:static;max-height:none}#ipManager .sheet{padding:14px}.ipPages button{padding:9px}}

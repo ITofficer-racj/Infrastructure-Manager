@@ -1,0 +1,27 @@
+@model List<PcPlan>
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Annual PM";int year=ViewBag.Year;
+var query=Context.Request.Query;
+string Progress(IEnumerable<PcPlan> group){var n=group.Count();var done=group.Count(x=>x.Status=="Completed");return n==0?"—":$"{done} / {n} · {100.0*done/n:0.#}%";}}
+<a class="link" href="/assets/computers">← Computers</a>
+<h1>Annual PM · @year</h1>
+<section class="sheet">
+<form class="line" method="get" action="/computers/plan">
+<label>Year<input type="number" name="year" value="@year" min="1900" max="9999" required></label>
+<label>Department<select name="dept"><option value="">All</option>@foreach(string d in ViewBag.Depts){<option selected="@(query["dept"]==d)">@d</option>}</select></label>
+<label>Status<select name="status"><option value="">All</option>@foreach(string t in ViewBag.States){<option selected="@(query["status"]==t)">@t</option>}</select></label>
+<label><input type="checkbox" name="review" value="true" checked="@(query["review"]=="true")"> Review links</label>
+<button>Apply</button>
+</form>
+<p>Filtered records · Completed @Progress(Model) · Repairs @Model.Sum(x=>x.Repairs) · @Model.Sum(x=>x.Cost).ToString("0.000")</p>
+<p class="muted">Current inventory only. Unconfirmed means no completion decision was imported. Repairs use the fault date. Missing costs are excluded.</p>
+@if(User.IsInRole("Admin")){
+<form method="post" action="/computers/plan">@Html.AntiForgeryToken()<input type="hidden" name="year" value="@year"><button>Add missing PM entries for all active PCs · @year</button></form>
+}
+</section>
+<section class="sheet"><h2>Department progress</h2><div class="scroll"><table><tr><th>Department</th><th>Completed</th><th>Not completed or unconfirmed</th><th>Repairs</th><th>Cost</th></tr>
+@foreach(var g in Model.GroupBy(x=>x.Department).OrderBy(x=>x.Key)){<tr><td>@g.Key</td><td>@Progress(g)</td><td>@g.Count(x=>x.Status!="Completed")</td><td>@g.Sum(x=>x.Repairs)</td><td>@g.Sum(x=>x.Cost).ToString("0.000")</td></tr>}
+</table></div></section>
+<section class="sheet"><div class="spread"><h2>Computers · @Model.Count</h2><a href="/reports?report=pm">PM reports</a></div>
+<div class="scroll"><table><tr><th>Computer</th><th>Department</th><th>Employee</th><th>PM status</th><th>Date</th><th>Condition</th><th>Repairs</th><th>Cost</th><th>Links</th></tr>
+@foreach(var x in Model){<tr><td><a href="/assets/computers/@(x.Id)#Preventive%20Maintenance">@x.Pc</a></td><td>@x.Department</td><td>@x.Employee</td><td>@x.Status</td><td>@x.Date</td><td>@x.Condition</td><td><a href="/assets/computers/@(x.Id)#Maintenance">@x.Repairs</a></td><td>@x.Cost.ToString("0.000")</td><td>@if(x.Review){<a href="/assets/computers/@(x.Id)#Email%20%26%20Printers">Review</a>}</td></tr>}
+</table></div></section>

@@ -1,0 +1,12 @@
+@model string
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Confirm restore";}
+<section class="sheet">
+<small>ARCHIVE VERIFIED</small><h1>Replace current data?</h1>
+<p><strong>@Model</strong></p>
+<p>Inventory, files, reminders, users and passwords will revert to this backup. Later edits will be lost. The current activity log stays in place. All sessions will end. Make sure you know an administrator login from this backup.</p>
+<p>A verified Before copy will be saved using the selected archive’s recovery password. If the safety copy fails, the restore stops.</p>
+<form method="post" action="/backups/restore">@Html.AntiForgeryToken()
+<input type="hidden" name="ticket" value="@ViewBag.Token">
+<label>Type RESTORE within 3 minutes<input name="confirmation" required pattern="RESTORE" autocomplete="off"></label>
+<div class="actions"><button>Restore and sign out</button><a href="/backups">Cancel</a></div>
+</form></section>

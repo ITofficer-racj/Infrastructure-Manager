@@ -1,0 +1,25 @@
+@model string[]
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Backup & Restore";var warning=Recovery.Warning();}
+<small>ADMINISTRATION / DATA RECOVERY</small>
+<div class="spread"><h1>Backup &amp; Restore</h1><a href="/backups">Refresh</a></div>
+@if(warning!=""){<p class="notice" role="alert">@warning</p>}
+<section class="sheet">
+<div class="spread"><h2>Local backups</h2>
+@if(ViewBag.Pending){<strong>Backup pending</strong>}
+else{<form method="post" action="/backups">@Html.AntiForgeryToken()<button>Back up now</button></form>}
+</div>
+<p>Daily at 02:00 UTC · Last 30 daily copies · Manual copies kept until removed</p>
+<p class="muted">C:\InfraManager-Backups · AES-256-GCM · Worker checks requests every minute</p>
+<p>Before copies are created before a web restore. Keep them and the recovery password off this server.</p></section>
+<section class="sheet"><h2>Backup files (@Model.Length)</h2>
+@foreach(var entry in Model){
+<details><summary>@entry</summary>
+<form action="/backups/check" method="post" autocomplete="off">
+@Html.AntiForgeryToken()
+<input type="hidden" name="file" value="@entry.Split(' ')[0]">
+<label>Current admin password<input name="adminPassword" type="password" autocomplete="off" required></label>
+<label>Archive recovery password<input name="recoveryPassword" type="password" autocomplete="off" required></label>
+<div class="actions"><button name="operation" value="verify">Verify</button><button class="secondary" name="operation" value="restore">Restore…</button></div>
+</form></details><hr>
+}
+</section>

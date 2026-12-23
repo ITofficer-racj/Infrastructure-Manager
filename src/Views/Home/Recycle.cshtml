@@ -1,0 +1,28 @@
+@model List<BinItem>
+@{Layout="~/Views/Home/_Layout.cshtml";}
+@{bool bin=ViewBag.Bin;string? pick=ViewBag.Pick;ViewData["Title"]=bin?"Recycle Bin":"Delete records";}
+<small>ADMINISTRATION</small>
+<div class="spread"><h1>@ViewData["Title"]</h1><a class="link" href="@(bin?"/manage":"/recycle")">@(bin?"Manage active records":"Recycle Bin")</a></div>
+@if(pick!=null&&!Model.Any(x=>x.Key==pick)){<p class="notice">Record unavailable. Refresh the original list.</p>}
+@if(!Model.Any()){<p class="empty">@(bin?"Recycle Bin is empty.":"No records.")</p>}
+else{
+<form id="binForm" method="post" action="/recycle/change">
+@Html.AntiForgeryToken()
+<input type="hidden" name="selection" />
+<div class="spread tools"><input id="binFilter" type="search" aria-label="Filter records" placeholder="Search records or category" />
+<div class="actions"><strong id="binCount"></strong>
+@if(bin){
+<button name="op" value="restore">Restore</button>
+<button class="secondary danger" name="op" value="purge">Delete permanently</button>
+<button class="link danger" name="op" value="empty">Empty Recycle Bin</button>
+}else{<button name="op" value="delete">Delete selected</button>}
+</div></div>
+<section class="scroll"><table><thead><tr><th><input type="checkbox" id="binAll" aria-label="Select visible rows"/></th><th>Record</th><th>Category</th>@if(bin){<th>Deleted by</th><th>Deleted (UTC)</th>}</tr></thead>
+<tbody>@foreach(var x in Model){
+<tr><td><input type="checkbox" id="@x.Key" value="@x.Ticket" checked="@(pick==x.Key)" aria-label="Select @x.Caption"/></td>
+<td><label for="@x.Key">@x.Name · #@x.Id</label></td><td>@x.Category</td>
+@if(bin){<td>@x.By</td><td>@x.When</td>}</tr>
+}</tbody></table></section>
+</form>
+<script src="/recycle.js?v=130" defer></script>
+}

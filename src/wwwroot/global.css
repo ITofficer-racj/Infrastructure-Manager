@@ -1,0 +1,16 @@
+.member header{position:sticky;top:0;z-index:30}
+#globalFind{position:relative;z-index:8;flex:1 1 215px;max-width:510px;margin:auto;color:var(--ink);font-size:14px}
+#globalTerm{width:100%;margin:0;border:1px solid #557087;background:#0d2135;color:white;border-radius:10px;padding:10px 62px 10px 14px;font:inherit}
+#globalTerm::placeholder{color:#c0d0df}
+#globalTerm:focus{outline:2px solid #74e9d1}
+#globalFind kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:12px "Segoe UI",sans-serif;color:#c0d0df;border:1px solid #577188;padding:1px 6px;border-radius:5px;pointer-events:none}
+#globalPanel{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);width:min(520px,93vw);max-height:65vh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:0 12px 36px #001b3640;text-align:left}
+#globalCount,#globalHits h3{margin:0;padding:10px 16px;font-size:13px;color:var(--mute)}
+#globalHits h3{background:var(--bg);color:var(--accent)}
+#globalHits a,#globalHits button{display:block;width:100%;border:none;border-radius:0;background:transparent;padding:9px 16px;text-align:left;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+#globalHits span{display:block;color:var(--mute);font-size:13px}
+#globalHits a:is(:hover,:focus),#globalHits button:is(:hover,:focus){background:var(--bg);outline:2px solid var(--accent);outline-offset:-2px}
+tr[id^=reminder-]{scroll-margin-top:160px}
+tr[id^=reminder-]:target{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:1050px){#globalFind{flex-basis:100%;max-width:none;order:9}#globalPanel{width:100%}}
+@media print{#globalFind{display:none}}

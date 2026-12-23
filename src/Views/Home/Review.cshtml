@@ -1,0 +1,20 @@
+@model List<BinItem>
+@{Layout="~/Views/Home/_Layout.cshtml";}
+@{string op=ViewBag.Operation;bool purge=op is "purge" or "empty";bool blocked=ViewBag.Blocked;List<string> links=ViewBag.Links;
+ViewData["Title"]=op switch{"empty"=>"Empty Recycle Bin","purge"=>"Delete permanently","restore"=>"Restore records",_=>"Move to Recycle Bin"};}
+<small>REVIEW SELECTION</small>
+<h1>@ViewData["Title"] · @Model.Count</h1>
+@if(blocked){<p class="notice">Other records still reference this selection. Remove incoming links or include the dependent records before permanent deletion.</p>}
+else if(purge){<p class="notice">All listed records and their attachments will be permanently deleted. This cannot be undone.</p>}
+else if(op=="delete"){<p>Records and attachments can be restored. Links stay in place. Removed users lose access.</p>}
+@if(links.Count>0){<h2>Linked records</h2><ul>@foreach(var link in links){<li>@link</li>}</ul>}
+<section class="scroll"><table><thead><tr><th>Category</th><th>ID</th><th>Record</th></tr></thead>
+<tbody>@foreach(var x in Model){<tr><td>@x.Category</td><td>@x.Id</td><td>@x.Name</td></tr>}</tbody></table></section>
+<form action="/recycle/change" method="post">
+@Html.AntiForgeryToken()
+<input type="hidden" name="confirmed" value="true"/><input type="hidden" name="op" value="@op"/>
+<input type="hidden" name="selection" value="@string.Join(",",Model.Select(x=>x.Ticket))"/>
+@if(purge&&!blocked){<label>Current admin password<input type="password" required name="password" maxlength="128" autocomplete="current-password"/></label>}
+<div class="spread tools"><a class="link" href="@(op=="delete"?"/manage":"/recycle")">Cancel</a>
+@if(!blocked){<button type="submit">@(purge?"Confirm permanent deletion":op=="restore"?"Confirm restore":"Confirm delete")</button>}</div>
+</form>

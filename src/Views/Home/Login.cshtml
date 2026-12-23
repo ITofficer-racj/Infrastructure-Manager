@@ -1,0 +1,8 @@
+@{ViewData["Title"]="Sign in";}
+<section class="login">
+<div class="graphic"><div class="rings"></div><strong>IM</strong><small>IT DEPARTMENT</small></div>
+<form method="post" action="/login">@Html.AntiForgeryToken()
+<small>INTERNAL ACCESS</small><h1>Sign in</h1>
+<label>Username<input name="login" maxlength="64" required autocomplete="username" autofocus></label>
+<label>Password<input name="password" type="password" maxlength="128" required autocomplete="current-password"></label>
+<button>Sign in &nbsp; →</button></form></section>

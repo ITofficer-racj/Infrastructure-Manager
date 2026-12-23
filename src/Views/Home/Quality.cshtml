@@ -1,0 +1,46 @@
+@model QualityPage
+@{
+ Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Data Quality Center";
+ string PageUrl(int n)=>Url.Action("Index","Quality",new{category=Model.Category,check=Model.Check,type=Model.Type,q=Model.Q,number=n})!;
+ var scoped=Model.All.Where(x=>string.IsNullOrEmpty(Model.Category)||x.Category==Model.Category).ToList();
+ int offset=(Model.Number-1)*50;
+}
+<div class="board">
+<small>INVENTORY &nbsp; / &nbsp; RECORD REVIEW</small>
+<div class="spread"><h1>Data Quality Center</h1><a href="/dashboard">Dashboard →</a></div>
+<div class="metrics">
+@foreach(var key in new[]{"Missing","Links","Duplicates","Review"}){
+ <a href="/quality?category=@key"><span>@(key switch{"Missing"=>"Missing details","Links"=>"Missing links","Duplicates"=>"Possible duplicates",_=>"Check format"})</span><strong>@Model.All.Count(x=>x.Category==key)</strong></a>
+}
+</div>
+<section>
+<div class="spread"><h2>@(string.IsNullOrEmpty(Model.Category)?"All findings":Model.Category) · @Model.Results.Count</h2><a href="/quality">Clear filters</a></div>
+<p class="muted">Counts show findings across non-archived records. A record can appear more than once. Review shared identifiers before making changes.</p>
+<form method="get" action="/quality" class="line">
+<input type="hidden" name="category" value="@Model.Category">
+<label>Check<select name="check"><option value="">All checks</option>
+@foreach(var g in scoped.GroupBy(x=>x.Check)){<option selected="@(Model.Check==g.Key)" value="@g.Key">@g.Key (@g.Count())</option>}
+</select></label>
+<label>Section<select name="type"><option value="">All sections</option>
+@foreach(var t in scoped.Select(x=>x.Type).Distinct().Order()){<option selected="@(Model.Type==t)" value="@t">@t</option>}
+</select></label>
+<label class="qualitySearch">Search<input name="q" type="search" value="@Model.Q" placeholder="Name, IP, MAC or serial"></label>
+<button>Apply</button>
+</form>
+@if(Model.Results.Count==0){
+ <p class="muted">No matching findings.</p>
+}else{
+<div class="scroll"><table><thead><tr><th>Check</th><th>Section</th><th>Record</th><th>Detail</th><th></th></tr></thead>
+<tbody>
+@foreach(var x in Model.Results.Skip(offset).Take(50)){
+<tr><td>@x.Check</td><td>@x.Type</td><td dir="auto">@x.Name</td><td dir="auto">@x.Detail</td><td><a href="@x.Url">Open →</a></td></tr>
+}
+</tbody></table></div>
+<div class="spread">
+@if(Model.Number>1){<a href="@PageUrl(Model.Number-1)">← Previous</a>}
+<span class="muted">@(offset+1)–@Math.Min(offset+50,Model.Results.Count) of @Model.Results.Count</span>
+@if(offset+50<Model.Results.Count){<a href="@PageUrl(Model.Number+1)">Next →</a>}
+</div>
+}
+</section>
+</div>

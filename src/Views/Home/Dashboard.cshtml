@@ -1,0 +1,50 @@
+@model Board
+@{
+ Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Dashboard";
+ int Days(Entry x)=>x.Due.DayNumber-Model.Today.DayNumber;
+ string Target(Entry x)=>x.AssetKind!=null?$"/assets/{x.AssetKind}/{-x.Id}":x.Id<0?$"/servers/{-x.Id}":$"/#reminder-{x.Id}";
+ var late=Model.Alerts.Where(x=>Days(x)<0).OrderByDescending(x=>x.Due).ToList();
+ var next=Model.Alerts.Where(x=>Days(x)>=0).ToList();
+ var pct=Model.Total==0?0:(int)Math.Round(100.0*Model.Done/Model.Total);
+}
+<div class="board">
+<small>INFRASTRUCTURE &nbsp; · &nbsp; @Model.Today.ToString("dd MMM yyyy",System.Globalization.CultureInfo.InvariantCulture) &nbsp; / &nbsp; UTC</small>
+<div class="spread"><h1>Dashboard</h1><div class="line"><a href="/quality">Data Quality Center →</a><a href="/">All renewals →</a></div></div>
+@if(Model.Warning!=""){<p class="notice" role="alert"><a href="/backups">@Model.Warning Review backups →</a></p>}
+<div class="metrics">
+<a href="#expired"><span>Expired</span><strong class="danger">@late.Count</strong></a>
+<a href="#upcoming"><span>Due in 0–7 days</span><strong>@next.Count(x=>Days(x)<=7)</strong></a>
+<a href="#upcoming"><span>Due in 8–30 days</span><strong>@next.Count(x=>Days(x)>7)</strong></a>
+<a href="/reports?report=repairs"><span>Open PC repairs · all years</span><strong>@Model.Open</strong></a>
+</div>
+<div class="pair">
+@foreach(var past in new[]{false,true}){
+ var entries=past?late:next;
+ <section id="@(past?"expired":"upcoming")"><h2>@(past?"Recently expired":"Upcoming renewals & warranties")</h2>
+ @if(entries.Count==0){<p class="muted">@(past?"No expired items.":"Nothing due within 30 days.")</p>}
+ @foreach(var x in entries.Take(5)){
+ var days=Days(x);
+ <a class="dueRow" href="@Target(x)"><div><b dir="auto">@x.Title</b><div class="muted">@x.Category · @x.Due.ToString("dd/MM/yyyy")</div></div><span class="pill s@(past?0:days<=7?1:2)">@(past?$"{-days}d overdue":days==0?"Today":$"{days}d left")</span></a>
+ }
+ @if(entries.Count>5){<a class="more" href="/">View calendar · @(entries.Count-5) more →</a>}
+ </section>
+}
+</div>
+<div class="pair">
+<section><div class="spread"><h2>Computer maintenance</h2><form method="get" action="/dashboard" class="line"><input aria-label="Plan year" type="number" min="1900" max="9999" name="year" value="@Model.Year" required><button class="secondary">Apply</button></form></div>
+<a class="dueRow" href="/computers/plan?year=@Model.Year">Annual PM · @Model.Year<span>@Model.Done / @Model.Total completed</span></a>
+@if(Model.Total>0){<progress aria-label="Annual completion" value="@Model.Done" max="@Model.Total"></progress><div class="muted">@pct% complete · @(Model.Total-Model.Done) remaining or unconfirmed</div>}
+else{<p class="muted">No eligible computers.</p>}
+<a class="dueRow" href="/reports?report=repairs">PC repair cost · @Model.Year<span>@Model.Cost.ToString("N3")</span></a>
+@if(Model.Missing>0){<div class="muted">@Model.Missing repairs without a recorded cost</div>}
+</section>
+<section><div class="spread"><h2>IP allocation</h2><a href="/ips">IP Manager →</a></div>
+<div class="scroll"><table><thead><tr><th>Network</th><th>Used</th><th>Unrecorded</th><th>Duplicate</th></tr></thead><tbody>
+@foreach(var n in Model.Networks){<tr><td>@n.Name<div class="muted">@n.Cidr</div></td><td>@n.Used</td><td>@n.Unrecorded</td><td>@n.Duplicates</td></tr>}
+</tbody></table></div><div class="muted">Unrecorded excludes reservations, DHCP ranges and exclusions. Verify before assigning.</div></section>
+</div>
+<section><div class="spread"><h2>Inventory by type</h2><a href="/reports">Reports →</a></div>
+<div class="fleet">@foreach(var x in Model.Devices){<a href="@x.Url">@x.Name <strong>@x.Count</strong></a>}</div>
+</section>
+@if(Model.Backup!=null){<section class="spread"><div><h2>Last backup history update</h2><span>@Model.Backup</span></div><a href="/backups">Backup &amp; Restore →</a></section>}
+</div>

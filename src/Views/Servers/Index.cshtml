@@ -1,0 +1,4 @@
+@{Layout="~/Views/Home/_Layout.cshtml";ViewData["Title"]="Servers";}
+@Html.AntiForgeryToken()
+<div id="inventory" data-state="@ViewBag.State"></div>
+<script src="/inventory.js?v=130" defer></script>

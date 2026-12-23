@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@ViewData["Title"] · Infrastructure Manager</title><link rel="stylesheet" href="/site.css?v=160"><script src="/save.js?v=041" defer></script><script src="/site.js?v=041" defer></script><link rel="stylesheet" href="/global.css?v=19"><script defer src="/global.js?v=19"></script>@if(Context.Request.Path=="/dashboard"||Context.Request.Path=="/quality"){<link rel="stylesheet" href="/dashboard.css?v=22">}</head>
+<body class="@(User.Identity!.IsAuthenticated?"member":"")">
+<header><div class="bar"><a class="brand" href="/dashboard"><b>IM</b> Infrastructure Manager</a>
+@if(User.Identity!.IsAuthenticated){
+<button class="quiet" id="toggleNav" aria-label="Toggle navigation">☰</button>
+<nav id="rail">
+<small>WORKSPACE</small>
+<a href="/dashboard" class="@(Context.Request.Path=="/dashboard"?"here":"")"><i>◫</i> Dashboard</a>
+<a href="/quality" class="@(Context.Request.Path=="/quality"?"here":"")"><i>✓</i> Data Quality Center</a>
+<a href="/" class="@(Context.Request.Path=="/"?"here":"")"><i>◷</i> Renewals</a>
+@if(User.IsInRole("Admin")){<a href="/assets/docs" class="@(Context.Request.Path.StartsWithSegments("/assets/docs")?"here":"")"><i>▤</i> IT Documentation</a>}
+<a href="/reports" class="@(Context.Request.Path=="/reports"?"here":"")"><i>▤</i> Reports</a>
+<a href="/assets/computers" class="@(Context.Request.Path.StartsWithSegments("/assets/computers")?"here":"")"><i>▣</i> Computers</a>
+<a href="/assets/departments" class="@(Context.Request.Path.StartsWithSegments("/assets/departments")?"here":"")"><i>▤</i> Departments</a>
+<a href="/servers" class="@(Context.Request.Path.StartsWithSegments("/servers")?"here":"")"><i>▤</i> Servers</a>
+<a href="/assets/ups" class="@(new[]{"ups","racks","pdus"}.Any(k=>Context.Request.Path.StartsWithSegments("/assets/"+k))?"here":"")"><i>ϟ</i> Power &amp; Racks</a>
+<a href="/assets/pbx" class="@(Context.Request.Path.StartsWithSegments("/assets/pbx")?"here":"")"><i>☎</i> Telephony &amp; PBX</a>
+<a href="/assets/printers" class="@(Context.Request.Path.StartsWithSegments("/assets/printers")?"here":"")"><i>▧</i> Printers</a>
+<a href="/assets/firewalls" class="@(new[]{"firewalls","routers","vlans"}.Any(k=>Context.Request.Path.StartsWithSegments("/assets/"+k))?"here":"")"><i>◎</i> Network</a>
+<a href="/ips" class="@(Context.Request.Path=="/ips"?"here":"")"><i>▦</i> IP Manager</a>
+<a href="/assets/switches" class="@(Context.Request.Path.StartsWithSegments("/assets/switches")?"here":"")"><i>▦</i> Switches</a>
+<a href="/assets/recorders" class="@(Context.Request.Path.StartsWithSegments("/assets/recorders")||Context.Request.Path.StartsWithSegments("/assets/cameras")?"here":"")"><i>◉</i> CCTV</a>
+<a href="/assets/cloud" class="@(Asset.CloudKinds.Any(k=>Context.Request.Path.StartsWithSegments("/assets/"+k))?"here":"")"><i>☁</i> Hosting &amp; Cloud</a>
+<a href="/assets/internet" class="@(Context.Request.Path.StartsWithSegments("/assets/internet")?"here":"")"><i>↗</i> Internet Lines</a>
+<a href="/assets/vpn" class="@(Context.Request.Path.StartsWithSegments("/assets/vpn")?"here":"")"><i>◇</i> VPN Accounts</a>
+<a href="/assets/nas" class="@(Context.Request.Path.StartsWithSegments("/assets/nas")?"here":"")"><i>▥</i> NAS & Storage</a>
+<a href="/assets/controllers" class="@(new[]{"controllers","sites","ssids","aps","credentials"}.Any(k=>Context.Request.Path.StartsWithSegments("/assets/"+k))?"here":"")"><i>◉</i> Wireless</a>
+<a href="/assets/mail" class="@(Context.Request.Path.StartsWithSegments("/assets/mail")||Context.Request.Path.StartsWithSegments("/assets/plans")?"here":"")"><i>✉</i> Email</a>
+<a href="/assets/licenses" class="@(Context.Request.Path.StartsWithSegments("/assets/licenses")?"here":"")"><i>◇</i> Software Licenses</a>
+<a href="/assets/fingerprint" class="@(Context.Request.Path.StartsWithSegments("/assets/fingerprint")?"here":"")"><i>◎</i> Fingerprint</a>
+@if(User.IsInRole("Admin")){<a href="/backups"><i>↻</i> Backup &amp; Restore</a><a href="/activity"><i>◷</i> Activity Log</a><a href="/recycle"><i>♲</i> Recycle Bin</a><a href="/users" class="@(Context.Request.Path=="/users"?"here":"")"><i>◎</i> Users</a>}
+</nav>
+<div id="globalFind" role="search">
+@Html.AntiForgeryToken()
+<input type="search" id="globalTerm" placeholder="Search inventory…" aria-label="Search inventory" aria-controls="globalPanel" autocomplete="off" spellcheck="false" maxlength="100" dir="auto">
+<kbd>Ctrl K</kbd>
+<div id="globalPanel" hidden><div role="status" id="globalCount"></div><div id="globalHits"></div></div>
+</div>
+<span class="who">@User.Identity.Name · @(User.IsInRole("Admin")?"Admin":"Report")</span>
+<form method="post" action="/logout">@Html.AntiForgeryToken()<button class="quiet">Sign out</button></form>
+}
+<button type="button" id="theme" class="quiet" aria-label="Toggle color theme">◐</button></div></header>
+<main>@if(TempData["note"] is string note){<p class="notice" role="status">@note</p>}
+@RenderBody()</main>
+<footer>Infrastructure Manager &nbsp; / &nbsp; IT &nbsp; · &nbsp; v2.4</footer>
+</body></html>
